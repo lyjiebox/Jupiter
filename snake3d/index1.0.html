@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>3D 贪吃蛇 v1.0</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05070f;color:#e8f0ff;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;top:16px;left:16px;display:flex;gap:10px}
+.chip{padding:8px 16px;border-radius:12px;background:rgba(20,30,70,.55);border:1px solid rgba(90,200,255,.25);backdrop-filter:blur(8px);font-size:13px;color:#8fb4e8}
+.chip b{display:block;font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+#tip{position:fixed;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:#5f7bb0;pointer-events:none}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(5,7,15,.55),rgba(5,7,15,.88));cursor:pointer;transition:opacity .3s}
+#ov.hide{opacity:0;pointer-events:none}
+#card{text-align:center;padding:32px 44px;border-radius:20px;background:rgba(16,24,56,.7);border:1px solid rgba(90,200,255,.3);box-shadow:0 0 60px rgba(40,180,255,.18)}
+#card h1{margin:0 0 6px;font-size:34px;letter-spacing:4px;background:linear-gradient(90deg,#2affd0,#7a7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#card p{margin:8px 0;font-size:14px;color:#9db6e0;line-height:1.9}
+#card kbd{padding:2px 7px;border-radius:5px;background:rgba(90,200,255,.15);border:1px solid rgba(90,200,255,.3);color:#dff;font-family:inherit;font-size:12px}
+#card .go{margin-top:16px;color:#2affd0;font-size:15px}
+#pad{display:none;position:fixed;bottom:36px;left:0;right:0;justify-content:space-between;padding:0 18px;pointer-events:none}
+#pad div{display:grid;gap:6px;pointer-events:auto}
+#pad .d{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px)}
+#pad .v{grid-template-columns:54px;grid-template-rows:repeat(2,54px)}
+#pad button{border-radius:14px;border:1px solid rgba(90,200,255,.35);background:rgba(20,30,70,.6);color:#cfe6ff;font-size:16px}
+@media(pointer:coarse){#pad{display:flex}#tip{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="hud"><div class="chip">得分<b id="sc">0</b></div><div class="chip">最高<b id="bs">0</b></div></div>
+<div id="tip">拖动旋转视角 · 滚轮缩放 · P 暂停</div>
+<div id="pad">
+  <div class="d"><i></i><button data-k="f">前</button><i></i><button data-k="l">左</button><button data-k="b">后</button><button data-k="r">右</button></div>
+  <div class="v"><button data-k="u">升</button><button data-k="d">降</button></div>
+</div>
+<div id="ov"><div id="card"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const N=10,H=N/2,O=(N-1)/2,FOOD=0xff3d81,HEADC=0x12cfa4;
+const $=id=>document.getElementById(id);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+// ---------- 渲染基础 ----------
+const renderer=new THREE.WebGLRenderer({antialias:true});
+const PR=Math.min(devicePixelRatio,2);
+renderer.setPixelRatio(PR);
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.prepend(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x060916);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,400);
+
+const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidth*PR,innerHeight*PR,{type:THREE.HalfFloatType,samples:4}));
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.75,.6,.85));
+composer.addPass(new OutputPass());
+
+scene.add(new THREE.HemisphereLight(0x8fa4ff,0x080810,.5));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(3,N*2.2,2);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-N*.8,right:N*.8,top:N*.8,bottom:-N*.8,near:1,far:N*4});
+sun.shadow.bias=-.0005;
+scene.add(sun);
+
+// ---------- 场地 ----------
+const floor=new THREE.Mesh(new THREE.BoxGeometry(N,.3,N),new THREE.MeshStandardMaterial({color:0x18225a,roughness:.5,metalness:.3,envMapIntensity:.35}));
+floor.position.y=-H-.15;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(N,N,0x5f82ff,0x3350b8);grid.position.y=-H+.004;scene.add(grid);
+scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(N,N,N)),
+  new THREE.LineBasicMaterial({color:new THREE.Color(0x2ab8ff).multiplyScalar(1.7)})));
+{ // 星空
+  const a=new Float32Array(1500);
+  for(let i=0;i<500;i++){const v=V().randomDirection().multiplyScalar(70+Math.random()*60);a.set([v.x,v.y,v.z],i*3);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8fa8e8,size:.5,transparent:true,opacity:.8})));
+}
+
+// ---------- 蛇 ----------
+const segMat=new THREE.MeshStandardMaterial({roughness:.28,metalness:.55,envMapIntensity:.9});
+const body=new THREE.InstancedMesh(new RoundedBoxGeometry(.86,.86,.86,3,.2),segMat,N*N*N);
+body.castShadow=true;body.frustumCulled=false;scene.add(body);
+const head=new THREE.Group();
+{
+  const m=new THREE.Mesh(new RoundedBoxGeometry(.94,.94,.94,3,.24),new THREE.MeshStandardMaterial({color:HEADC,roughness:.25,metalness:.5,emissive:HEADC,emissiveIntensity:.04}));
+  m.castShadow=true;head.add(m);
+  const w=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.2}),k=new THREE.MeshBasicMaterial({color:0x05070f});
+  for(const s of[-1,1]){
+    const e=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),w);e.position.set(s*.22,.2,.4);head.add(e);
+    const p=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),k);p.position.set(s*.22,.2,.5);head.add(p);
+  }
+  scene.add(head);
+}
+
+// ---------- 食物与辅助线 ----------
+const foodMesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.36,0),new THREE.MeshStandardMaterial({color:FOOD,emissive:FOOD,emissiveIntensity:2.6,roughness:.3,flatShading:true}));
+foodMesh.castShadow=true;scene.add(foodMesh);
+const foodLight=new THREE.PointLight(FOOD,14,N,2);scene.add(foodLight);
+const lineGeo=n=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));return g;};
+const mkLine=(n,c,o)=>{const l=new THREE.LineSegments(lineGeo(n),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o}));l.frustumCulled=false;scene.add(l);return l;};
+const foodAxes=mkLine(6,FOOD,.45),headDrop=mkLine(2,HEADC,.6);
+const mkRing=c=>{const r=new THREE.Mesh(new THREE.RingGeometry(.26,.4,32),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9}));r.rotation.x=-Math.PI/2;r.position.y=-H+.02;scene.add(r);return r;};
+const foodRing=mkRing(FOOD),headRing=mkRing(HEADC);
+function setLine(l,arr){l.geometry.attributes.position.array.set(arr);l.geometry.attributes.position.needsUpdate=true;}
+
+// ---------- 粒子 ----------
+const PN=70,pVel=[];let pLife=0;
+const parts=new THREE.Points(lineGeo(PN),new THREE.PointsMaterial({color:new THREE.Color(FOOD).multiplyScalar(2),size:.16,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+parts.frustumCulled=false;parts.visible=false;scene.add(parts);
+function burst(p){
+  const a=parts.geometry.attributes.position.array;
+  for(let i=0;i<PN;i++){a.set([p.x,p.y,p.z],i*3);pVel[i]=V().randomDirection().multiplyScalar(2+Math.random()*5);}
+  pLife=1;parts.visible=true;
+}
+
+// ---------- 相机环绕 ----------
+let th=.6,ph=1.08,R=N*2.25;
+function placeCam(){camera.position.set(R*Math.sin(ph)*Math.sin(th),R*Math.cos(ph)-.5,R*Math.sin(ph)*Math.cos(th));camera.lookAt(0,-.8,0);}
+placeCam();
+const cv=renderer.domElement;let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;th-=(e.clientX-drag[0])*.006;ph=Math.min(1.5,Math.max(.15,ph-(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];placeCam();});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{R=Math.min(N*4,Math.max(N*1.3,R*(1+e.deltaY*.001)));placeCam();},{passive:true});
+
+// ---------- 游戏逻辑 ----------
+let cells,prev,dir,q,food,score,iv,acc,state='ready',dead=[];
+let best=+localStorage.getItem('snake3d-best-1.0')||0;$('bs').textContent=best;
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
+const W=c=>V(c[0]-O,c[1]-O,c[2]-O);
+
+function placeFood(){
+  do food=[0,0,0].map(()=>Math.random()*N|0);while(cells.some(c=>same(c,food)));
+  const p=W(food);
+  setLine(foodAxes,[-H,p.y,p.z,H,p.y,p.z, p.x,-H,p.z,p.x,H,p.z, p.x,p.y,-H,p.x,p.y,H]);
+  foodRing.position.set(p.x,-H+.02,p.z);
+}
+function reset(){
+  cells=[[4,5,5],[3,5,5],[2,5,5]];prev=cells;dir=[1,0,0];q=[];score=0;iv=360;acc=0;dead=[];
+  $('sc').textContent=0;placeFood();
+}
+function step(){
+  if(q.length)dir=q.shift();
+  const h=cells[0],n=[h[0]+dir[0],h[1]+dir[1],h[2]+dir[2]],eat=same(n,food);
+  if(n.some(v=>v<0||v>=N)||(eat?cells:cells.slice(0,-1)).some(c=>same(c,n)))return die();
+  if(eat){
+    prev=[...cells,cells[cells.length-1]];cells=[n,...cells];
+    $('sc').textContent=++score;iv=Math.max(150,360-score*7);
+    burst(W(food));placeFood();
+  }else{prev=cells;cells=[n,...cells.slice(0,-1)];}
+}
+function die(){
+  state='dead';
+  dead=cells.map(c=>({p:W(c),v:V().randomDirection().multiplyScalar(2+Math.random()*3).add(V(dir[0]*2,4,dir[2]*2)),r:Math.random()*6-3}));
+  if(score>best){best=score;localStorage.setItem('snake3d-best-1.0',best);$('bs').textContent=best;}
+  setTimeout(()=>state==='dead'&&show(`<h1>游戏结束</h1><p>得分 <b style="color:#fff;font-size:22px">${score}</b>　最高 ${best}</p><p class="go">按 <kbd>Enter</kbd> 或点击重新开始</p>`),900);
+}
+const fv=V();
+function camDir(k){
+  if(k==='u')return[0,1,0];if(k==='d')return[0,-1,0];
+  camera.getWorldDirection(fv);
+  const f=Math.abs(fv.x)>Math.abs(fv.z)?[Math.sign(fv.x),0,0]:[0,0,Math.sign(fv.z)||-1],r=[-f[2],0,f[0]];
+  return k==='f'?f:k==='b'?[-f[0],0,-f[2]]:k==='r'?r:[-r[0],0,-r[2]];
+}
+function steer(k){
+  if(state!=='play')return;
+  const d=camDir(k),l=q.length?q[q.length-1]:dir;
+  if(same(d,l)||same(d,[-l[0],-l[1],-l[2]])||q.length>1)return;
+  q.push(d);
+}
+function show(html){$('card').innerHTML=html;$('ov').classList.remove('hide');}
+function start(){
+  if(state==='dead')reset();
+  if(state==='play')return;
+  state='play';$('ov').classList.add('hide');
+}
+function pause(){
+  if(state==='play'){state='pause';show('<h1>已暂停</h1><p class="go">按 <kbd>P</kbd> 或点击继续</p>');}
+  else if(state==='pause')start();
+}
+const KEYS={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'u',KeyE:'u',ShiftLeft:'d',ShiftRight:'d',KeyQ:'d'};
+addEventListener('keydown',e=>{
+  if(e.code==='Enter')start();
+  else if(e.code==='KeyP')pause();
+  else if(KEYS[e.code]){e.preventDefault();steer(KEYS[e.code]);}
+});
+$('ov').addEventListener('click',start);
+document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();steer(b.dataset.k);}));
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);
+});
+
+// ---------- 每帧 ----------
+const dummy=new THREE.Object3D(),col=new THREE.Color(),qT=new THREE.Quaternion(),Z=V(0,0,1),hp=V();
+let last=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(now-last,100),ds=dt/1000;last=now;
+  if(state==='play'){acc+=dt;while(acc>=iv&&state==='play'){acc-=iv;step();}}
+  const t=state==='dead'?1:Math.min(acc/iv,1),L=cells.length;
+
+  for(let i=0;i<L;i++){
+    let p;
+    if(state==='dead'){
+      const d=dead[i];d.v.y-=14*ds;d.p.addScaledVector(d.v,ds);
+      if(d.p.y<-H+.4){d.p.y=-H+.4;d.v.y*=-.4;d.v.x*=.8;d.v.z*=.8;}
+      p=d.p;dummy.rotation.set(d.r*now*.001,d.r*now*.0007,0);
+    }else{p=W(prev[i]).lerp(W(cells[i]),t);dummy.rotation.set(0,0,0);}
+    if(i===0){hp.copy(p);head.position.copy(p);continue;}
+    dummy.position.copy(p);
+    dummy.scale.setScalar(.7+.3*Math.min(1,(L-i)/3));
+    dummy.updateMatrix();body.setMatrixAt(i-1,dummy.matrix);
+    body.setColorAt(i-1,col.setHSL(.46+.3*i/L,.9,.42));
+  }
+  body.count=L-1;body.instanceMatrix.needsUpdate=true;if(body.instanceColor)body.instanceColor.needsUpdate=true;
+  if(state==='dead')head.rotation.x+=ds*3;
+  else head.quaternion.slerp(qT.setFromUnitVectors(Z,V(...dir)),.25);
+
+  setLine(headDrop,[hp.x,hp.y,hp.z,hp.x,-H,hp.z]);
+  headRing.position.set(hp.x,-H+.03,hp.z);
+
+  const fp=W(food);fp.y+=Math.sin(now*.004)*.08;
+  foodMesh.position.copy(fp);foodLight.position.copy(fp);
+  foodMesh.rotation.y=now*.002;foodMesh.rotation.x=now*.0013;
+  foodMesh.scale.setScalar(1+Math.sin(now*.006)*.08);
+  foodRing.scale.setScalar(1+Math.sin(now*.006)*.12);
+
+  if(pLife>0){
+    pLife-=ds*1.5;const a=parts.geometry.attributes.position.array;
+    for(let i=0;i<PN;i++){const v=pVel[i];v.multiplyScalar(.96);a[i*3]+=v.x*ds;a[i*3+1]+=v.y*ds;a[i*3+2]+=v.z*ds;}
+    parts.geometry.attributes.position.needsUpdate=true;parts.material.opacity=Math.max(pLife,0);
+    if(pLife<=0)parts.visible=false;
+  }
+  composer.render();
+}
+reset();
+show(`<h1>3D 贪吃蛇</h1>
+<p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键：按当前视角前后左右<br>
+<kbd>空格</kbd>/<kbd>E</kbd> 上升　<kbd>Shift</kbd>/<kbd>Q</kbd> 下降<br>
+拖动鼠标旋转视角，粉色线和地面光圈标出食物位置</p>
+<p class="go">按 <kbd>Enter</kbd> 或点击开始</p>`);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
