@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>机械擂台 · Battle Bots</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="cutout" color-interpolation-filters="sRGB">
+      <feComponentTransfer><feFuncA type="linear" slope="6" intercept="-2.5"/></feComponentTransfer>
+    </filter>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M2 9H6V7H8V5H10V3H13V21H10V19H8V17H6V15H2Z M15 8H17V10H19V14H17V16H15V14H16V10H15Z M17 3H19V5H21V8H23V16H21V19H19V21H17V18H19V15H20V9H19V6H17Z"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M2 9H6V7H8V5H10V3H13V21H10V19H8V17H6V15H2Z M15 8H18V10H20V8H23V11H21V13H23V16H20V14H18V16H15V13H17V11H15Z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M2 2H10V5H5V10H2Z M14 2H22V10H19V5H14Z M2 14H5V19H10V22H2Z M19 14H22V22H14V19H19Z"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M10 10H2V7H7V2H10Z M14 10H22V7H17V2H14Z M10 14H2V17H7V22H10Z M14 14H22V17H17V22H14Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M5 3H10V21H5Z M14 3H19V21H14Z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M5 2H8V4H11V6H14V8H17V10H20V14H17V16H14V18H11V20H8V22H5Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 16 16"><path d="M7 1H9V3H11V5H13V7H15V9H10V15H6V9H1V7H3V5H5V3H7Z"/></symbol>
+  </defs>
+</svg>
+<main id="game" data-phase="intro" aria-label="机械擂台">
+  <div class="city"></div>
+  <div id="arena">
+    <canvas id="ground" width="1280" height="720"></canvas>
+    <canvas id="fighters" width="1280" height="720"></canvas>
+    <canvas id="fx" width="1280" height="720"></canvas>
+  </div>
+  <div class="shade"></div>
+  <header>
+    <section class="side player">
+      <div class="portrait"><canvas width="160" height="160"></canvas></div>
+      <div class="stats">
+        <div class="name"><strong>玩家</strong><span><b>50</b> / 50</span></div>
+        <div class="health"><div class="fill"></div></div>
+      </div>
+    </section>
+    <div class="clock">
+      <div class="stage"><i></i><span id="level">第 01 关</span><i></i></div>
+      <canvas id="time" width="147" height="36" aria-label="02:00"></canvas>
+    </div>
+    <section class="side bot">
+      <div class="portrait"><canvas width="160" height="160"></canvas></div>
+      <div class="stats">
+        <div class="name"><strong id="enemy">机器人</strong><span><b>50</b> / 50</span></div>
+        <div class="health"><div class="fill"></div></div>
+      </div>
+    </section>
+  </header>
+  <div id="versus" aria-hidden="true"><canvas width="86" height="50"></canvas></div>
+  <div id="status" hidden role="status" aria-live="polite"><h1></h1><p></p></div>
+  <button id="action"><svg><use href="#play"/></svg><span>开始对战</span></button>
+  <button id="retry" hidden>重新开始本关</button>
+  <div id="cooldown" hidden><span>出拳就绪</span><div><i></i></div></div>
+  <footer>
+    <div class="move">
+      <button data-key="ArrowLeft" aria-label="向左"><svg><use href="#arrow"/></svg></button>
+      <button data-key="ArrowUp" aria-label="向上"><svg><use href="#arrow"/></svg></button>
+      <button data-key="ArrowDown" aria-label="向下"><svg><use href="#arrow"/></svg></button>
+      <button data-key="ArrowRight" aria-label="向右"><svg><use href="#arrow"/></svg></button>
+    </div>
+    <span>移动</span><em></em>
+    <button data-key="Space" aria-label="出拳"><span>SPACE</span><b>出拳</b></button>
+    <span>出拳</span>
+  </footer>
+  <nav>
+    <button id="pauseBtn" hidden title="暂停 (P / Esc)" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+    <button id="sound" title="关闭音效" aria-label="关闭音效"><svg><use href="#volume"/></svg></button>
+    <button id="full" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+  </nav>
+</main>
+<script src="js/battle.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

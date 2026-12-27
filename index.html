@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jupiter Arcade · 游戏大厅</title>
+<link rel="stylesheet" href="arcade/hall.css">
+<script defer src="arcade/hall.js"></script>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <canvas id="planet" width="68" height="50" aria-hidden="true"></canvas>
+    <h1 aria-label="Jupiter Arcade"><canvas id="logo" width="224" height="26">JUPITER ARCADE</canvas></h1>
+    <canvas id="ship" width="38" height="40" aria-hidden="true"></canvas>
+    <p><i></i>游戏大厅<i></i></p>
+  </header>
+  <nav aria-label="选择游戏">
+    <a class="snake" href="snake3d/index.html">
+      <div class="art"></div>
+      <h2>3D 贪吃蛇</h2>
+      <span class="play">开始游戏</span>
+    </a>
+    <a class="robots" href="Battle%20Bots/index.html">
+      <div class="art"></div>
+      <h2>机器人对战</h2>
+      <span class="play">开始游戏</span>
+    </a>
+    <a class="bubble" href="Bubble%20Shooter/index.html">
+      <div class="art"><small>开发中</small></div>
+      <h2>泡泡龙</h2>
+      <span class="play">试玩一下</span>
+    </a>
+  </nav>
+  <div class="keys"><kbd>←</kbd><kbd>→</kbd> 选择游戏 <kbd>Enter</kbd> 开始</div>
+</main>
+<footer><svg viewBox="0 0 11 10" aria-hidden="true"><path fill="#e13469" d="M1 0h3v1h1v1h1V1h1V0h3v1h1v4h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V1h1Z"/><path fill="#ff7893" d="M1 1h3v1h1v1h1V2h1V1h3v3H9v1H8v1H7v1H6v1H5V7H4V6H3V5H2V4H1Z"/><path fill="white" d="M2 2h2v1H3v1H2Z"/></svg> Created by Jupiter</footer>
+</body>
+</html>
