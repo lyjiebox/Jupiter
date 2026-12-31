@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泡泡龙 · 章鱼练习场</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#106aa3,#102461 62%,#100b36);color:white;text-align:center;font:16px system-ui,sans-serif;display:grid;place-items:center}
+main{width:min(94vw,78vh,610px);padding:14px 0}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:clamp(20px,3vw,30px);margin:0;letter-spacing:.08em}
+b{color:#ffe985;font-size:20px}
+button{border:2px solid #94ecff;background:#16175888;border-radius:14px;font:inherit;font-weight:bold;color:white;cursor:pointer;padding:6px 12px}
+button:hover{background:#427cb9}
+canvas{display:block;width:100%;border-radius:26px;border:3px solid #67ddff;box-shadow:0 8px 0 #0b124d;margin:14px 0 20px;touch-action:none;cursor:crosshair;background:linear-gradient(#1ebce0,#1170c7 48%,#262069)}
+p{margin:6px 0 0;font-size:clamp(13px,2vw,16px);color:#bde4ff}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>泡泡龙</h1><b id="score" aria-live="polite"></b><button id="reset">重新开始</button></header>
+  <canvas width="600" height="570" aria-label="瞄准彩色泡泡，发射珍珠"></canvas>
+  <a style="color:white" href="index.html">返回消除挑战</a>
+  <p>点击或轻触发射 · 也可以用 ← → 瞄准，空格发射</p>
+</main>
+<script src="game.js"></script>
+</body>
+</html>

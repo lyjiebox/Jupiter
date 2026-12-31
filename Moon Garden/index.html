@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月光花园 · 守夜行动</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#2e335b,#100f29 78%);color:#ebf6fe;font:15px system-ui,sans-serif;display:grid;place-items:center;min-height:100svh}
+main{width:min(96vw,calc((100svh - 250px)*1.67),1100px);min-width:min(96vw,400px);padding:12px 0}
+header,nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:7px}
+h1{margin:0;color:#ffdf93;font-size:clamp(21px,4vh,34px);letter-spacing:.08em}
+button,select,.picker{cursor:pointer;border:1px solid #677baa;border-radius:11px;background:#222749;color:#eef6ff;font:bold 14px system-ui;padding:8px 11px;touch-action:manipulation}
+button:hover,button:focus-visible,select:hover{background:#3a4672}
+section{margin:10px 0;font-size:14px}
+b{color:#ffdf86;font-size:18px;font-variant-numeric:tabular-nums}
+#field{width:100%;display:block;box-shadow:0 0 0 2px #658999,0 5px #090d25;border-radius:17px;touch-action:none;cursor:crosshair}
+#tray{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:11px 0}
+#tray button{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 1px}
+#tray canvas{width:40%;max-width:54px}
+#tray small{display:block;color:#b2edde;margin-top:3px}
+#tray [aria-pressed=true]{background:#30534f;border-color:#b8ffbe;box-shadow:0 0 0 2px #92eda1}
+#tray .poor small{color:#ffa490}
+footer{margin-top:15px}
+#go{background:#ffcf6e;color:#342144;border:none;padding:10px 18px;white-space:nowrap}
+#hint{margin:0;color:#ceecfc;font-size:14px}
+@media(max-width:960px){#tray button{flex-direction:column;font-size:12px}#tray canvas{width:40px}}
+@media(max-width:650px){#tray{grid-template-columns:repeat(3,1fr)}#tray button{flex-direction:row}#tray canvas{width:37px}button,select,.picker{font-size:12px;padding:6px}section,#hint{font-size:12px}b{font-size:14px}#go{padding:9px}nav{gap:4px}}
+.picker{position:relative;white-space:nowrap;padding:6px}
+.picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.picker:focus-within{outline:2px solid #ffdf86}
+@media(max-width:400px){header{flex-wrap:wrap}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<audio id="bgm" src="night.m4a" loop preload="auto"></audio>
+<main>
+<header><h1>月光花园</h1><nav><button id="music" aria-label="背景音乐" aria-pressed="true">♫ 开</button><label class="picker"><span id="label" aria-hidden="true"></span> ▾<select id="level" aria-label="选择关卡"></select></label><button id="pause">暂停</button><button id="reset">重玩</button></nav></header>
+<section><span>月露 <b id="dew"></b></span><span>花园 <b id="life"></b></span><span>击退 <b id="kills"></b></span><span>得分 <b id="score"></b></span></section>
+<div id="tray"></div>
+<canvas id="field" width="1800" height="1080" aria-label="四行七列花圃，选择植物后点击种植"></canvas>
+<footer><p id="hint" aria-live="polite"></p><button id="go">开始守夜</button></footer>
+</main>
+<script src="garden.js?v=music"></script>
+</body>
+</html>

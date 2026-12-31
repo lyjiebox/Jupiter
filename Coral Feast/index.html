@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大鱼吃小鱼 · 珊瑚海</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e1ffff;background:radial-gradient(ellipse at top,#10526b,#04172e 75%) fixed;font: bold 16px system-ui,sans-serif}
+main{width:min(1040px,96%,155vh);margin:2vh auto}
+header,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(22px,4vw,34px);margin:0;color:#ffda71;text-shadow:0 3px #87472e}
+b{color:#74ffe0}
+button{cursor:pointer;border:none;background:#185070;color:white;border-radius:12px;padding:9px 15px;font:inherit;box-shadow:0 3px #031831}
+button:hover{filter:brightness(1.2)}
+#action{background:#ffce56;color:#402413}
+.push{margin-left:auto}
+section{margin:16px 0 10px;font-variant-numeric:tabular-nums}
+progress{flex:1;min-width:45px;width:10%;accent-color:#58ffcc}
+#life{color:#ff8694;letter-spacing:3px}
+#sea{display:block;width:100%;border-radius:22px;box-shadow:0 0 0 3px #3dcbd6,0 12px 40px #00102288;touch-action:none;cursor:crosshair}
+footer{margin:14px 0;color:#b6dae5;font-size:14px}
+summary{cursor:pointer;color:#fff1ae}
+#book{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:12px 0}
+#book button{min-width:0;padding:0;text-align:center;background:#0e354e;border-radius:12px;font-size:13px;padding-bottom:6px}
+#book canvas{width:100%;display:block}
+#book button:disabled{opacity:.58;cursor:default;filter:none}
+#book button:enabled{color:#70ffbc;outline:1px solid}
+#book button[aria-pressed=true]{background:#62421b;color:#ffe385;outline:3px solid}
+#book button:focus-visible{outline:3px dashed white}
+.choice{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:14px;margin:12px 0}
+.choice button{font-size:13px;padding:6px 10px}
+@media(max-width:650px){body,footer{font-size:12px}button{padding:8px}header,section,footer{gap:6px}#book{grid-template-columns:repeat(4,1fr)}#life{letter-spacing:0}main{width:95%}}
+.route{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+select{font:inherit;color:white;background:#0b3654;border:1px solid #5ccacb;border-radius:8px;padding:6px;max-width:100%}
+select:disabled{opacity:1}
+</style>
+<main>
+<header><h1>大鱼吃小鱼</h1><button class="push" id="action">开始游戏</button><button id="reset">重开</button></header>
+<div class="route"><label for="stage">自由选关</label><select id="stage" aria-label="选择关卡"></select><span id="shoal"></span><span id="unlock"></span><b class="push" id="goal"></b></div>
+<section><span id="life"></span><span id="size"></span><progress id="growth" max="5"></progress><span>得分 <b id="score"></b></span><span>最高 <b id="best"></b></span></section>
+<canvas id="sea" width="1000" height="540" aria-label="珊瑚海，方向键移动皇冠鱼"></canvas>
+<footer><b>● 可以吃</b><span style="color:#ff9fa1">⚠ 快躲开</span><span class="push">方向键 / WASD / 按住拖动　空格暂停</span></footer>
+<details open><summary>珊瑚海图鉴　<span id="count"></span></summary>
+<div class="choice"><select id="family" aria-label="按关卡查看鱼类"></select><span id="collected"></span>点击绿框换鱼 <b id="current" aria-live="polite"></b><button id="restore">变回金鳍鱼</button></div>
+<div id="book"></div></details>
+</main>
+<script src="fish.js"></script>
+<script src="game.js"></script>
+</html>

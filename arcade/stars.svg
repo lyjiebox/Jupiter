@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" shape-rendering="crispEdges">
+<defs>
+<g id="bead">
+<path fill="#070b23" d="M-6-10H6V-7H10V7H6V11H-6V7H-10V-7H-6Z"/>
+<path fill="currentColor" d="M-5-8H5V-5H8V5H5V8H-5V5H-8V-5H-5Z"/>
+<path fill="#321458" opacity=".4" d="M-6 3H4V0H8V5H5V8H-5Z"/>
+<path fill="#fff" d="M-5-5H0V-2H-3V0H-5Z"/>
+</g>
+<g id="eye"><circle r="15" fill="#ffe8a7"/><circle r="10" cy="-1" fill="#162248"/><circle cx="-3" cy="-5" r="4" fill="white"/></g>
+<path id="spark" fill="#ffdf86" d="M-1-5H1V-1H5V1H1V5H-1V1H-5V-1H-1Z"/>
+</defs>
+<rect width="200" height="100" fill="#12163b"/>
+<ellipse cx="100" cy="50" rx="75" ry="43" fill="#23225c" stroke="#504680" stroke-width="3"/>
+<ellipse cx="100" cy="50" rx="64" ry="36" fill="#173660"/>
+<use href="#spark" x="51" y="21"/><use href="#spark" x="146" y="76"/><use href="#spark" x="54" y="70"/><use href="#spark" x="149" y="30"/>
+<g fill="#eb9948" stroke="#12112b" stroke-width="3"><path d="M68 30L96 42H104L132 30V63L116 85H84L68 63Z"/><path d="M85 42V15H115V42Z"/></g>
+<use href="#eye" x="85" y="55"/><use href="#eye" x="115" y="55"/><path d="M92 66H108L100 79Z" fill="#ffdb60"/>
+<use href="#bead" x="100" y="17" color="#ff5275"/>
+<g color="#46e9c6"><use href="#bead" x="44" y="89"/><use href="#bead" x="29" y="74"/><use href="#bead" x="169" y="24"/></g>
+<g color="#ff567d"><use href="#bead" x="23" y="53"/><use href="#bead" x="27" y="32"/><use href="#bead" x="163" y="81"/></g>
+<g color="#ffcd46"><use href="#bead" x="39" y="14"/><use href="#bead" x="177" y="44"/><use href="#bead" x="175" y="65"/></g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" shape-rendering="crispEdges">
+<defs>
+<g id="bush"><rect width="20" height="20" rx="4" fill="#18514a"/><rect width="19" height="16" rx="4" fill="#459765"/><path fill="#92ce72" d="M2 3H12V6H6V9H2Z"/></g>
+<pattern id="leaves" width="20" height="20" patternUnits="userSpaceOnUse"><use href="#bush"/></pattern>
+<g id="bug"><rect x="-12" y="-12" width="24" height="26" rx="9" fill="#13112c"/><path d="M-11 1H-1V13H-11ZM1 1H11V13H1Z" fill="#ff5576"/><path d="M-8-7H-3V-2H-8ZM3-7H8V-2H3Z" fill="#fff"/><path d="M-8 4H-4V8H-8ZM4 4H8V8H4Z" fill="#391f39"/></g>
+</defs>
+<rect width="200" height="100" fill="#172b42"/>
+<path fill="url(#leaves)" d="M0 0H60V20H20V40H0ZM140 0H200V40H180V20H140ZM0 80H60V100H0ZM140 80H200V100H140ZM40 40H60V60H40ZM140 40H160V60H140Z"/>
+<use href="#bug" x="22" y="60"/><use href="#bug" x="178" y="58"/>
+<path fill="#fff3df" d="M76 8H90V15H94V37H106V15H110V8H124V42H130V50H135V73H127V82H116V87H84V82H73V73H65V50H70V42H76Z"/>
+<path fill="#ffaaa1" d="M81 15H88V36H81ZM112 15H119V36H112ZM71 65H82V71H71ZM118 65H129V71H118Z"/>
+<path fill="#261c38" d="M82 52H90V64H82ZM110 52H118V64H110ZM96 64H104V69H96Z"/>
+<path fill="#fc665a" d="M81 82H119V91H81Z"/>
+<g fill="#ffdb65"><circle cx="42" cy="30" r="4"/><circle cx="60" cy="30" r="4"/><circle cx="140" cy="30" r="4"/><circle cx="158" cy="30" r="4"/><circle cx="50" cy="70" r="4"/><circle cx="150" cy="70" r="4"/></g>
+</svg>

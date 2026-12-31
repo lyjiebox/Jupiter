@@ -10,7 +10,17 @@
 | --- | --- | --- |
 | 3D 贪吃蛇 | [snake3d/index.html](snake3d/index.html) | [升降、转向和历史版本](snake3d/README.md) |
 | 机器人对战 | [Battle Bots/index.html](Battle%20Bots/index.html) | [对战规则和测试](Battle%20Bots/README.md) |
-| 泡泡龙 · 开发中 | [Bubble Shooter/index.html](Bubble%20Shooter/index.html) | [章鱼练习场](Bubble%20Shooter/README.md) |
+| 泡泡龙 | [Bubble Shooter/index.html](Bubble%20Shooter/index.html) | [珊瑚湾历险和章鱼练习场](Bubble%20Shooter/README.md) |
+| 彩珠迷阵 | [Marble Maze/index.html](Marble%20Maze/index.html) | [星轨守卫玩法](Marble%20Maze/README.md) |
+| 吃豆小兔 | [Bean Bunny/index.html](Bean%20Bunny/index.html) | [树篱迷宫玩法](Bean%20Bunny/README.md) |
+| 爆破小狐 | [Blast Fox/index.html](Blast%20Fox/index.html) | [星矿行动玩法](Blast%20Fox/README.md) |
+| 拔萝卜 | [Carrot Patch/index.html](Carrot%20Patch/index.html) | [兔兔菜园玩法](Carrot%20Patch/README.md) |
+| 双子湾大亨 | [Twin Bay/index.html](Twin%20Bay/index.html) | [双人地产棋玩法](Twin%20Bay/README.md) |
+| 推箱子 | [Box Depot/index.html](Box%20Depot/index.html) | [星港仓库玩法](Box%20Depot/README.md) |
+| 月光花园 | [Moon Garden/index.html](Moon%20Garden/index.html) | [守夜行动玩法](Moon%20Garden/README.md) |
+| 大鱼吃小鱼 | [Coral Feast/index.html](Coral%20Feast/index.html) | [珊瑚海玩法与鱼类图鉴](Coral%20Feast/README.md) |
+| 高山打靶 | [Peak Range/index.html](Peak%20Range/index.html) | [20 发挑战玩法](Peak%20Range/README.md) |
+| 小猫钓鱼 | [Sunset Lake/index.html](Sunset%20Lake/index.html) | [落日湖钓鱼玩法](Sunset%20Lake/README.md) |
 
 建议用新版 Chrome 或 Safari。贪吃蛇需要浏览器开启 WebGL。最高分和闯关进度保存在浏览器允许的本地存储中，换电脑、浏览器或路径时可能从头开始。Git 只同步项目文件。
 

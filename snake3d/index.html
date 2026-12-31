@@ -25,8 +25,6 @@ canvas{display:block;touch-action:none}
   padding:0 calc(22px + env(safe-area-inset-right)) 0 calc(22px + env(safe-area-inset-left));pointer-events:none}
 #pad div{display:grid;gap:8px;pointer-events:auto}
 #pad .d{grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(2,var(--b))}
-#pad .v{grid-template-columns:var(--b);grid-template-rows:repeat(2,var(--b))}
-#pad.fp .v{visibility:hidden}
 #top{display:none;position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));gap:10px}
 #top button{height:52px;padding:0 18px}
 #pad button,#top button{border-radius:16px;border:1px solid rgba(90,200,255,.4);background:rgba(20,30,70,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
@@ -38,10 +36,9 @@ canvas{display:block;touch-action:none}
 </head>
 <body>
 <div id="hud"><div class="chip">得分<b id="sc">0</b></div><div class="chip">最高<b id="bs">0</b></div></div>
-<div id="tip">空格 切换第一 / 第三人称 · 拖动旋转视角 · 滚轮缩放 · P 暂停</div>
+<div id="tip">空格 切换视角 · 全景下拖动旋转、滚轮缩放 · P 暂停</div>
 <div id="pad">
-  <div class="d"><i></i><button data-k="f">前</button><i></i><button data-k="l">左</button><button data-k="b">后</button><button data-k="r">右</button></div>
-  <div class="v"><button data-k="u">升</button><button data-k="d">降</button></div>
+  <div class="d"><i></i><button data-k="u">抬头</button><i></i><button data-k="l">左转</button><button data-k="d">低头</button><button data-k="r">右转</button></div>
 </div>
 <div id="top"><button data-k="v">视角</button><button data-k="p">暂停</button></div>
 <div id="ov"><div id="card"></div></div>
@@ -87,7 +84,7 @@ scene.add(sun);
 const floor=new THREE.Mesh(new THREE.BoxGeometry(N,.3,N),new THREE.MeshStandardMaterial({color:0x18225a,roughness:.5,metalness:.3,envMapIntensity:.35}));
 floor.position.y=-H-.15;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(N,N,0x5f82ff,0x3350b8);grid.position.y=-H+.004;scene.add(grid);
-const walls=new THREE.Group();walls.visible=false;scene.add(walls); // 第一人称时显示其余 5 面墙的网格
+const walls=new THREE.Group();walls.visible=false;scene.add(walls); // 跟随蛇头时显示其余 5 面墙的网格
 for(const[rx,rz,x,y,z]of[[0,0,0,H,0],[1,0,0,0,H],[1,0,0,0,-H],[0,1,H,0,0],[0,1,-H,0,0]]){
   const g=new THREE.GridHelper(N,N,0x4466dd,0x2c4299);g.rotation.set(rx*Math.PI/2,0,rz*Math.PI/2);g.position.set(x,y,z);
   g.material.transparent=true;g.material.opacity=.55;walls.add(g);
@@ -190,11 +187,14 @@ function burst(p,col){
 }
 
 // ---------- 相机环绕 ----------
+const views=['全景','尾随','第一人称'];
+let selectedView=0,activeView=0;
+function switchView(){selectedView=(selectedView+1)%views.length;}
 let th=.6,ph=1.08,R=N*2.25;
 function placeCam(){camera.position.set(R*Math.sin(ph)*Math.sin(th),R*Math.cos(ph)-.5,R*Math.sin(ph)*Math.cos(th));camera.lookAt(0,-.8,0);}
 placeCam();
 const cv=renderer.domElement,pts=new Map(); // 画布上按着的手指 / 鼠标：1 个旋转，2 个捏合缩放
-const zoom=k=>{R=Math.min(N*4,Math.max(N*1.3,R*k));curF||placeCam();};
+const zoom=k=>{if(activeView)return;R=Math.min(N*4,Math.max(N*1.3,R*k));placeCam();};
 const span=()=>{const[a,b]=[...pts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1]);};
 let pinch=0;
 cv.addEventListener('pointerdown',e=>{
@@ -204,7 +204,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
   const p=pts.get(e.pointerId);if(!p)return;
   const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
-  if(curF)return;
+  if(activeView)return;
   if(pts.size===1){th-=dx*.006;ph=Math.min(1.5,Math.max(.15,ph-dy*.006));placeCam();}
   else if(pts.size===2){const d=span();if(pinch&&d)zoom(pinch/d);pinch=d;}
 });
@@ -216,7 +216,7 @@ for(const t of['gesturestart','gesturechange','dblclick','contextmenu'])document
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 
 // ---------- 游戏逻辑 ----------
-let cells,prev,dir,q,score,iv,acc,state='ready',dead=[],obs=[],obsSet=new Set(),up,fpOn=false,curF=false;
+let cells,prev,dir,q,score,iv,acc,state='ready',dead=[],obs=[],obsSet=new Set(),up;
 window.__snake=()=>({cells,foods,score,obs,state,R,th});
 let best=0;try{best=+localStorage.getItem('snake3d-best-1.4')||0;}catch{}$('bs').textContent=best;
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
@@ -264,20 +264,13 @@ function die(){
 const neg=a=>a.map(v=>-v),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 // 蛇头朝向 f 和头顶方向 u 构成第一人称坐标系；转向到 d 后的新坐标系
 const turn=(f,u,d)=>same(d,u)?[d,neg(f)]:same(d,neg(u))?[d,f]:[d,u];
-function fpDir(k){ // 第一人称：左右转、抬头、低头，按排队后的朝向计算
+function snakeDir(k){ // 所有视角都按蛇头转向，按排队后的朝向计算
   let f=dir,u=up;for(const d of q)[f,u]=turn(f,u,d);
-  return k==='l'?cross(u,f):k==='r'?cross(f,u):k==='f'||k==='u'?u:neg(u);
-}
-const fv=V();
-function camDir(k){
-  if(k==='u')return[0,1,0];if(k==='d')return[0,-1,0];
-  camera.getWorldDirection(fv);
-  const f=Math.abs(fv.x)>Math.abs(fv.z)?[Math.sign(fv.x),0,0]:[0,0,Math.sign(fv.z)||-1],r=[-f[2],0,f[0]];
-  return k==='f'?f:k==='b'?[-f[0],0,-f[2]]:k==='r'?r:[-r[0],0,-r[2]];
+  return k==='l'?cross(u,f):k==='r'?cross(f,u):k==='u'?u:neg(u);
 }
 function steer(k){
   if(state!=='play')return;
-  const d=curF?fpDir(k):camDir(k),l=q.length?q[q.length-1]:dir;
+  const d=snakeDir(k),l=q.length?q[q.length-1]:dir;
   if(same(d,l)||same(d,[-l[0],-l[1],-l[2]])||q.length>1)return;
   q.push(d);
 }
@@ -292,23 +285,22 @@ function pause(){
   if(state==='play'){state='pause';show(`<h1>已暂停</h1><p class="go">${TOUCH?'点击屏幕继续':'按 <kbd>P</kbd> 或点击继续'}</p>`);}
   else if(state==='pause')start();
 }
-const KEYS={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyE:'u',ShiftLeft:'d',ShiftRight:'d',KeyQ:'d'};
+const KEYS={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'};
 addEventListener('keydown',e=>{
   if(e.code==='Enter')start();
   else if(e.code==='KeyP')pause();
-  else if(e.code==='Space'){e.preventDefault();fpOn=!fpOn;}
-  else if(KEYS[e.code]){e.preventDefault();steer(KEYS[e.code]);}
+  else if(e.code==='Space'){e.preventDefault();if(!e.repeat)switchView();}
+  else if(KEYS[e.code]){e.preventDefault();if(!e.repeat)steer(KEYS[e.code]);}
 });
 $('ov').addEventListener('click',start);
-const btns=[...document.querySelectorAll('#pad button,#top button')],dirBtn=k=>btns.find(b=>b.dataset.k===k);
+const btns=[...document.querySelectorAll('#pad button,#top button')];
 btns.forEach(b=>{
   b.addEventListener('pointerdown',e=>{
     e.preventDefault();b.classList.add('on');
-    const k=b.dataset.k;k==='v'?fpOn=!fpOn:k==='p'?pause():steer(k);
+    const k=b.dataset.k;k==='v'?switchView():k==='p'?pause():steer(k);
   });
   for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,()=>b.classList.remove('on'));
 });
-const LBL=[['前','后','左','右'],['抬头','低头','左转','右转']]; // 方向键文字随第三 / 第一人称变化
 // 没被识别成触屏的设备，第一次真的被手指触摸时再切到触屏界面
 addEventListener('pointerdown',e=>{
   if(TOUCH||e.pointerType!=='touch')return;
@@ -322,6 +314,30 @@ addEventListener('resize',()=>{fit();setTimeout(fit,300);}); // iPad 旋转屏�
 
 // ---------- 每帧 ----------
 const m4=new THREE.Matrix4(),V0=V(),dummy=new THREE.Object3D(),col=new THREE.Color(),qT=new THREE.Quaternion(),Z=V(0,0,1),hp=V();
+// 镜头在蛇头后方 5 格、上方 2.8 格，向前多看约 3 格。
+const tilt=new THREE.Quaternion().setFromAxisAngle(V(1,0,0),-Math.atan2(2.8,8));
+const offset=V(0,2.8,5).applyQuaternion(tilt.clone().invert());
+function updateCamera(ds){
+  const view=state==='dead'?0:selectedView;
+  const changed=view!==activeView;
+  if(changed){
+    activeView=view;
+    camera.fov=[45,68,80][view];camera.updateProjectionMatrix();
+    head.visible=view!==2;headDrop.visible=view===0;walls.visible=view!==0;
+    $('tip').textContent=views[view]+' · 空格 切换视角'+(view===0?' · 拖动旋转、滚轮缩放':'')+' · P 暂停';
+    if(view===0)placeCam();
+  }
+  if(view){
+    qT.setFromRotationMatrix(m4.lookAt(V0,V(...dir),V(...up)));
+    if(view===1)qT.multiply(tilt);
+    camera.quaternion.slerp(qT,changed?1:1-Math.exp(-ds*12));
+    camera.position.copy(hp);
+    if(view===1)camera.position.add(V().copy(offset).applyQuaternion(camera.quaternion));
+  }
+  // 尾随镜头可能绕到场地外，隐藏挡在镜头和蛇头之间的地板和网格。
+  floor.visible=grid.visible=camera.position.y>=-H;
+  if(view)for(const wall of walls.children)wall.visible=wall.position.dot(camera.position)<=H*H;
+}
 let last=performance.now();
 function frame(now){
   requestAnimationFrame(frame);
@@ -354,15 +370,7 @@ function frame(now){
   setLine(headDrop,[hp.x,hp.y,hp.z,hp.x,-H,hp.z]);
   headRing.position.set(hp.x,-H+.03,hp.z);
 
-  const F=fpOn&&state!=='dead'; // 死亡时临时回到第三人称看散落
-  if(F)qT.setFromRotationMatrix(m4.lookAt(V0,V(...dir),V(...up)));
-  if(F!==curF){
-    curF=F;camera.fov=F?80:45;camera.updateProjectionMatrix();
-    head.visible=headDrop.visible=!F;walls.visible=F;
-    $('pad').classList.toggle('fp',F);'fblr'.split('').forEach((k,i)=>dirBtn(k).textContent=LBL[+F][i]);
-    if(F)camera.quaternion.copy(qT);else placeCam();
-  }
-  if(F){camera.position.copy(hp);camera.quaternion.slerp(qT,1-Math.exp(-ds*10));}
+  updateCamera(ds);
 
   foods.forEach((f,i)=>{
     const fp=W(f.c),o=i*2.1;fp.y+=Math.sin(now*.004+o)*.08;
@@ -383,13 +391,13 @@ function frame(now){
 reset();
 function intro(){
   show(`<h1>3D 贪吃蛇</h1>`+(TOUCH?`
-<p>左下方向键控制移动，右下 <kbd>升</kbd> <kbd>降</kbd><br>
-右上角 <kbd>视角</kbd> 切换第一 / 第三人称，<kbd>暂停</kbd> 随时停下<br>
-单指拖动空白处旋转视角，双指捏合缩放<br>
+<p>蛇会一直往前走，左下四个按钮按蛇头朝向转弯<br>
+右上角 <kbd>视角</kbd> 切换全景 → 尾随 → 第一人称，<kbd>暂停</kbd> 随时停下<br>
+全景下单指拖动空白处旋转视角，双指捏合缩放<br>
 场上同时有 3 个小蛋糕，吃掉一个补一个；避开橙色障碍物</p>`:`
-<p><kbd>空格</kbd> 切换第一 / 第三人称视角<br>
-第三人称：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 按视角前后左右，<kbd>E</kbd> 上升，<kbd>Q</kbd> 下降<br>
-第一人称：<kbd>A</kbd><kbd>D</kbd> 左右转，<kbd>W</kbd> 抬头，<kbd>S</kbd> 低头<br>
+<p><kbd>空格</kbd> 切换全景 → 尾随 → 第一人称视角<br>
+蛇会一直往前走，切换视角后也按蛇头朝向转弯<br>
+<kbd>↑</kbd> 抬头，<kbd>↓</kbd> 低头，<kbd>←</kbd> 左转，<kbd>→</kbd> 右转<br>
 场上同时有 3 个小蛋糕，吃掉一个补一个；避开橙色障碍物</p>`)+`
 <p class="go">${GO('开始')}</p>`);
 }

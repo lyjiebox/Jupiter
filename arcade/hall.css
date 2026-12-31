@@ -37,6 +37,36 @@ footer svg{width:18px;shape-rendering:crispEdges}
 @keyframes drift{50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(pointer:coarse){.keys{display:none}}
+@media(min-width:1021px){
+ nav{max-width:940px;margin:auto}
+ main{padding-top:36px}
+ header{margin:0 auto 36px;max-width:760px}
+ h2{font-size:25px;margin:.4em 0}
+ .play{font-size:18px}
+ .keys{margin-top:36px}
+}
+.carrot{--accent:#aeef65;--dim:#57a53c;--light:#ecffc4}
+.carrot .art{background:#72b74f url(garden.svg) center/cover no-repeat}
+.bay{--accent:#60e3cd;--dim:#16a496;--light:#befff3}
+.bay .art{background:#4abbd1 url(bay.svg) center/cover no-repeat}
+.depot{--accent:#85baff;--dim:#4777c0;--light:#dceeff}
+.depot .art{background:#28465e url(depot.svg) center/cover no-repeat}
+.moon{--accent:#f5a5ec;--dim:#ad589e;--light:#ffe1fa}
+.moon .art{background:#22265a url(moon.svg) center/cover no-repeat}
+.reef{--accent:#53e9db;--dim:#21969c;--light:#cefffa}
+.reef .art{background:#075984 url(reef.svg) center/cover no-repeat}
+.range{--accent:#ffba58;--dim:#c56a34;--light:#fff3c9}
+.range .art{background:#68cce7 url(range.svg) center/cover no-repeat}
+.fox{--accent:#ff9959;--dim:#d55330;--light:#ffeabc}
+.fox .art{background:#236355 url(fox.svg) center/cover no-repeat}
+.bunny{--accent:#ff93ae;--dim:#d14b79;--light:#ffdee7}
+.bunny .art{background:#142638 url(bunny.svg) center/cover no-repeat}
+.marbles{--accent:#67e6ff;--dim:#188bba;--light:#cefaff}
+.marbles .art{background:#0e1338 url(stars.svg) center/cover no-repeat}
+@media(min-width:761px) and (max-width:1020px){
+ nav{grid-template-columns:repeat(2,1fr)}
+ main{max-width:720px}
+}
 @media(max-width:760px){
  main{width:min(91%,480px);padding:44px 0 12px}
  h1{width:85%}
@@ -52,3 +82,7 @@ footer svg{width:18px;shape-rendering:crispEdges}
  small{font-size:14px;top:5px;right:5px;padding:3px 6px}
  .keys{display:none}
 }
+
+.lake{--accent:#ffd679;--dim:#c77c52;--light:#fff1ce}
+.lake .art{background:#e98373 url(lake.svg) center/cover no-repeat}
+@media(min-width:1021px){.lake{grid-column:2}}

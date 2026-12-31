@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>爆破小狐 · 星矿行动</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#383663,#100f27 74%);color:#fff4db;font:15px system-ui,sans-serif}
+main{width:min(94vw,calc((100svh - 240px)*1.36),840px);min-width:min(94vw,330px);padding:8px 0}
+header,section,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+h1{margin:0;font-size:clamp(22px,4vh,34px);color:#ffc658;letter-spacing:.1em;text-shadow:0 3px #953650}
+button{cursor:pointer;background:#37365c;color:#fff6dd;border:2px solid #777ca6;border-radius:8px;padding:6px 11px;font:700 14px system-ui;box-shadow:0 4px #13132b;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:hover,button:focus-visible{border-color:white}
+button:active,.held{transform:translateY(3px);box-shadow:none}
+section{margin:12px 0 9px;font-size:clamp(12px,2vw,16px)}
+#life{color:#ff8291;letter-spacing:1px}#score{color:#ffe585}
+canvas{width:100%;display:block;image-rendering:pixelated;box-shadow:0 0 0 3px #7579a9,0 6px #0e1026;touch-action:none;cursor:pointer}
+p{margin:12px 0 8px;text-align:center;color:#ffe4a4;font-size:clamp(12px,2vh,16px)}
+footer{justify-content:space-around}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:5px}
+.pad button{font-size:22px;height:44px;padding:0}
+.pad button:first-child{grid-column:2}
+.pad button:nth-child(2){grid-column:1}
+#fire{background:#ffad47;border-color:#ffe997;color:#4c1b29;box-shadow:0 5px #ad4937;width:90px;height:75px;border-radius:24px;font-size:19px}
+#fire:active{box-shadow:none}
+section{flex-wrap:wrap}
+.pick{position:relative;white-space:nowrap;padding:4px 6px;border:1px solid #777ca6;border-radius:7px;color:#ffdb90}
+.pick:focus-within{outline:2px solid white}
+.pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<header><h1>爆破小狐</h1><nav><button id="pause">暂停 P</button><button id="reset">重玩本关</button></nav></header>
+<section><label class="pick"><strong id="stage" aria-hidden="true"></strong> ▾<select id="picker" aria-label="选择关卡"></select></label><b id="life"></b><span id="gear"></span><b id="score"></b></section>
+<canvas width="720" height="528" aria-label="方向键移动小狐，空格放弹，躲开十字爆风"></canvas>
+<p id="hint" aria-live="polite"></p>
+<footer><div class="pad"><button data-d="-15" aria-label="上">↑</button><button data-d="-1" aria-label="左">←</button><button data-d="15" aria-label="下">↓</button><button data-d="1" aria-label="右">→</button></div><button id="fire">放弹</button></footer>
+</main>
+<script src="game.js"></script>
+</body>
+</html>

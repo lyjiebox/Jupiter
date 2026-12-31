@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>泡泡龙 · 章鱼练习场</title>
+<title>泡泡龙 · 珊瑚湾历险</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#106aa3,#102461 62%,#100b36);color:white;text-align:center;font:16px system-ui,sans-serif;display:grid;place-items:center}
-main{width:min(94vw,78vh,610px);padding:14px 0}
-header{display:flex;align-items:center;justify-content:space-between}
-h1{font-size:clamp(20px,3vw,30px);margin:0;letter-spacing:.08em}
-b{color:#ffe985;font-size:20px}
-button{border:2px solid #94ecff;background:#16175888;border-radius:14px;font:inherit;font-weight:bold;color:white;cursor:pointer;padding:6px 12px}
-button:hover{background:#427cb9}
-canvas{display:block;width:100%;border-radius:26px;border:3px solid #67ddff;box-shadow:0 8px 0 #0b124d;margin:14px 0 20px;touch-action:none;cursor:crosshair;background:linear-gradient(#1ebce0,#1170c7 48%,#262069)}
-p{margin:6px 0 0;font-size:clamp(13px,2vw,16px);color:#bde4ff}
+body{margin:0;min-height:100svh;display:grid;place-items:center;color:#efffff;background:radial-gradient(ellipse at 50% 0%,#086080,transparent 68%),linear-gradient(#082b54,#090d32);font:15px system-ui,sans-serif}
+main{width:min(94vw,calc((100svh - 145px)*.79),600px);min-width:min(94vw,320px);padding:10px 0;text-align:center}
+header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+h1{font-size:clamp(22px,4vh,32px);letter-spacing:.06em;margin:0;text-shadow:0 3px #0a234a}
+button,a{font:600 14px system-ui;color:#dcfbff;background:#06315a;border:1px solid #60c9dc99;border-radius:18px;padding:6px 12px;cursor:pointer;text-decoration:none}
+button:hover,a:hover{background:#176390}
+section{margin:9px 3px;font-size:14px;color:#a9edff}
+b{font-size:17px;color:#ffdf72;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;border-radius:22px;box-shadow:0 0 0 3px #6ce5ed,0 7px 0 #12366a,0 14px 50px #0004;touch-action:none;cursor:crosshair}
+p{margin:14px 0 0;color:#c3ebff;font-size:clamp(12px,1.8vh,15px)}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>泡泡龙</h1><b id="score" aria-live="polite"></b><button id="reset">重新开始</button></header>
-  <canvas width="600" height="570" aria-label="瞄准彩色泡泡，发射珍珠"></canvas>
-  <strong>帮小章鱼把泡泡都打破吧！</strong>
-  <p>点击或轻触发射 · 也可以用 ← → 瞄准，空格发射</p>
+<header><h1>泡泡龙</h1><nav><a href="practice.html">练习场</a><button id="reset">重玩本关</button></nav></header>
+<section><strong id="level"></strong><span>得分 <b id="score" aria-live="polite">0</b></span><button id="swap">换球 ⇄ X</button></section>
+<canvas width="1200" height="1520" aria-label="点击发射，连接三个同色泡泡消除"></canvas>
+<p id="hint" aria-live="polite">点击发射 · 连起 3 个同色泡泡 · ← → 瞄准，空格发射</p>
 </main>
-<script src="game.js"></script>
+<script src="challenge.js"></script>
 </body>
 </html>

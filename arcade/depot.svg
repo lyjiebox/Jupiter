@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" shape-rendering="crispEdges">
+<defs>
+<pattern id="floor" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#25415e"/><rect width="38" height="38" fill="#315574"/><rect x="4" y="4" width="3" height="3" fill="#7495ad"/></pattern>
+<g id="box"><rect width="48" height="50" fill="#6e3224"/><rect x="3" y="2" width="42" height="42" fill="#ffc062"/><rect x="8" y="7" width="32" height="32" fill="#b25925"/><path stroke="#ffb748" stroke-width="6" d="M7 6L41 40M7 40L41 6"/></g>
+</defs>
+<rect width="200" height="100" fill="url(#floor)"/>
+<use href="#box" x="-12" y="33"/><use href="#box" x="100" y="36"/>
+<path d="M174 29L180 46H199L184 58L190 77L174 65L158 77L164 58L149 46H168Z" fill="#ffde61"/>
+<path fill="#11233c" d="M44 30H92V84H44Z"/><path fill="#1ac4cb" d="M51 50H85V77H51Z"/>
+<rect x="65" y="14" width="6" height="12" fill="#11233c"/><circle cx="68" cy="13" r="6" fill="#ff8654"/>
+<rect x="39" y="22" width="58" height="36" rx="8" fill="#79f6ed"/><rect x="45" y="28" width="46" height="24" rx="6" fill="#0a203d"/>
+<path fill="#8cfff1" d="M55 34H61V46H55ZM75 34H81V46H75ZM41 61H50V74H41ZM86 61H98V74H86Z"/>
+<rect x="62" y="62" width="12" height="8" fill="#ffce57"/>
+</svg>

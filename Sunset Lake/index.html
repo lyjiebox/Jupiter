@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小猫钓鱼 · 落日湖</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#49345b,#101b35 80%) fixed;color:#fff5df;font:bold 16px system-ui,sans-serif}
+main{width:min(96%,1000px,146vh);margin:2vh auto}
+header,section,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+h1{margin:0;color:#ffd478;font-size:clamp(24px,4vw,36px)}
+.push{margin-left:auto}
+button{border:0;border-radius:12px;font:inherit;color:inherit;background:#443d6b;padding:10px 16px;cursor:pointer;box-shadow:0 3px #100f27;touch-action:manipulation}
+button:enabled:hover{filter:brightness(1.18)}
+b{color:#7bf4d1;font-size:1.2em}
+article{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #ffce8f77}
+article canvas{display:block;width:100%;aspect-ratio:2/1;touch-action:none;cursor:pointer}
+#message{position:absolute;top:4%;left:50%;transform:translateX(-50%);background:#27193cd9;padding:8px 16px;border-radius:20px;white-space:nowrap;pointer-events:none}
+nav button[aria-pressed=true]{background:#76e5c8;color:#132442}
+nav button:disabled{cursor:default}
+#action{background:#ffd172;color:#3a2243;min-width:25%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:1.2em}
+#action:disabled{background:#a49eb6}
+section{justify-content:space-between}
+#meters{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:10px;align-items:center;margin:14px 0}
+meter{width:100%;height:24px}
+footer{color:#d1c8e3;font-size:14px}
+#book{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+#book span{position:relative;text-align:center;background:linear-gradient(#34406a,#27264b);padding:3px 2px 10px;border-radius:12px;color:#eee6fe;min-width:0}
+#book canvas{display:block;width:100%;max-width:162px;height:auto;margin:auto}
+#book small{display:block;margin-top:3px;font-weight:500;color:#c3cde7}
+#book .lit small{color:#bcf5ea}
+#book .lit::after{content:"✓";position:absolute;top:7px;right:7px;background:#79ffd6;color:#154650;width:21px;border-radius:50%}
+#book .lit{background:#15555c;color:#99ffdd}
+summary{cursor:pointer}
+@media(max-width:650px){body,footer{font-size:13px}button{padding:9px}nav,header,section{gap:5px}#book{grid-template-columns:repeat(2,1fr)}#message{padding:6px 9px}#action{min-width:28%}}
+@media(orientation:portrait){article canvas{aspect-ratio:1/1}}
+.levels{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{font:inherit;color:#fff5df;background:#393358;border:1px solid #9589bc;padding:6px;border-radius:9px;max-width:100%}
+#message{max-width:94%;width:max-content;white-space:normal;text-align:center}
+#book button{display:block;margin:8px auto 0;background:#ffcf6b;color:#382039;padding:8px;font-size:.9em;max-width:96%}
+#book button:disabled{background:#ffffff14;color:#d5d7e5;box-shadow:none;cursor:default}
+#notice{font-size:.9em;color:#ffda85}
+dialog{max-width:92vw;border:2px solid #87e6cf;border-radius:18px;text-align:center;color:#fff5df;background:#27264b;padding:20px}
+dialog::backdrop{background:#100d23ad}
+dialog canvas{width:140px;display:block;margin:auto}
+#confirm{background:#ffcf6b;color:#382039}
+</style>
+<main>
+<header><h1>小猫钓鱼</h1><span class="push">最高 <b id="best"></b> 分</span><button id="reset">重开</button></header>
+<div class="levels"><label for="stage">自由选关</label><select id="stage"></select><span class="push" id="progress"></span></div>
+<section><span>剩余鱼饵 <b id="bait"></b> / 10</span><span>已钓 <b id="caught"></b> / <span id="goal"></span> 条</span><span>得分 <b id="score"></b></span></section>
+<article><canvas aria-label="落日湖，选择水面抛竿，咬钩后按住收线"></canvas><div id="message" role="status"></div></article>
+<nav><button>浅滩</button><button>湖心</button><button>深潭</button><button id="action" class="push">抛竿</button></nav>
+<div id="meters">收线 <meter id="line" max="100"></meter>拉力 <meter id="force" max="100" low="64" high="82" optimum="20"></meter></div>
+<footer>← → 选钓点 · 空格或按钮抛竿 · 咬钩后按住收线，拉力变红就松手</footer>
+<details open><summary>落日湖图鉴　<b id="count"></b> / 60　✓ 已收集</summary>
+<div class="levels"><label for="album">查看鱼群</label><select id="album"></select><span id="pageCount"></span></div><p id="notice" role="status">3 条同种鱼换 1 条更高分的鱼，换完仍保留图鉴。</p>
+<div id="book"></div></details>
+</main>
+<dialog id="trade" aria-labelledby="offer">
+<canvas id="preview" width="288" height="180"></canvas>
+<p id="offer"></p><p id="balance"></p>
+<button id="cancel" autofocus>取消</button> <button id="confirm">确认兑换</button>
+</dialog>
+<script src="game.js"></script>
+</html>

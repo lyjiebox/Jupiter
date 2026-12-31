@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+<defs>
+<linearGradient id="water" x2=".4" y2="1"><stop stop-color="#6ae2d0"/><stop offset="1" stop-color="#239fc9"/></linearGradient>
+<pattern id="waves" width="112" height="71" patternUnits="userSpaceOnUse"><path d="M10 21q7 6 14 0t14 0M71 51q9 7 18 0t12 0" fill="none" stroke="#cafff4" stroke-width="4" opacity=".4" stroke-linecap="round"/></pattern>
+<g id="palm"><ellipse cy="5" rx="26" ry="9" fill="#166c6a" opacity=".3"/><path d="M0 0Q-6-35 10-62" stroke="#a45025" stroke-width="10" fill="none"/><path fill="#188454" d="M8-53Q-20-72-34-37Q-10-58 6-49Q-14-48-8-21L9-50Q29-49 38-29Q39-63 8-53"/><path fill="#53b337" d="M8-53Q-23-59-22-87Q-5-83 9-57Q13-90 44-83L16-58Q42-68 51-48Z"/></g>
+<g id="ship"><ellipse cy="14" rx="40" ry="9" fill="#136a85" opacity=".45"/><path fill="#ff774b" stroke="#763e3d" stroke-width="3" d="M-42-5H42L26 12H-29Z"/><path fill="#fffce6" d="M-3-80V-11H-39ZM4-62L36-11H4Z"/><path fill="#ffd153" d="M4-80H30L4-67Z"/></g>
+<g id="isle"><ellipse cy="10" rx="98" ry="48" fill="#efffad" stroke="#bcffff" stroke-width="13"/><ellipse rx="95" ry="48" fill="#ffdb8e"/><ellipse cy="-8" rx="80" ry="36" fill="#98d652"/><use href="#palm" x="-36"/><use href="#palm" x="29" y="12"/></g>
+</defs>
+<rect width="1200" height="900" fill="url(#water)"/><rect width="1200" height="900" fill="url(#waves)"/>
+<path d="M121 137H248V339Q248 362 276 362H938Q957 362 957 333V150H1072M118 750H240V558H952V746H1083" fill="none" stroke="#fffee0" opacity=".6" stroke-width="5" stroke-dasharray="12 16"/>
+<use href="#isle" x="600" y="124"/><use href="#isle" x="602" y="808"/>
+<use href="#ship" x="311" y="457"/><use href="#ship" x="945" y="219"/><use href="#ship" x="253" y="728"/>
+<ellipse cx="880" cy="479" rx="83" ry="32" fill="#ffe894" stroke="#9ef3df" stroke-width="10"/>
+<use href="#palm" x="829" y="480"/>
+<path d="M865 478L877 376H909L922 478Z" fill="#fff9dd"/><path d="M871 422H915L918 444H869ZM864 375H922V390H864Z" fill="#ec5533"/><rect x="876" y="346" width="34" height="29" fill="#ffd653" stroke="#245168" stroke-width="6"/><path d="M865 346L893 319L921 346Z" fill="#d94843"/><path fill="#205064" d="M884 476V458Q893 446 902 458V476Z"/>
+<g fill="none" stroke="#1b7289" stroke-width="5" stroke-linecap="round"><path d="M435 142q14-5 21 7q9-12 21-9M688 151q13-8 20 4q8-14 19-10M788 347q10-6 17 4q6-12 17-8M367 531q11-5 18 5q6-11 17-9M464 757q13-8 20 4q8-14 19-10"/></g>
+</svg>

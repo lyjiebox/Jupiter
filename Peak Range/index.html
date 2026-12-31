@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高山打靶 · 50 关挑战</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1f4658,#091723 85%) fixed;color:#f4faff;font:bold 16px system-ui,sans-serif}
+main{width:min(1100px,95vw,152vh);margin:3vh auto}
+header,section,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(23px,4vw,36px);letter-spacing:2px}
+h1:before{content:'◎';margin-right:7px;color:#ffca51}
+button{border:none;cursor:pointer;font:inherit;color:#192737;background:#ffca51;border-radius:10px;padding:9px 16px;box-shadow:0 3px #c77426}
+button:hover{background:#ffe392}
+.push{margin-left:auto}
+section{margin:14px 0;padding:10px 14px;background:#091b29;border-radius:14px;font-variant-numeric:tabular-nums}
+b{color:#ffda72;font-size:1.3em}
+#ammo{flex:1;display:flex;gap:3px}
+i{flex:1;height:18px;background:#ffce59;border-radius:4px 4px 0 0;border-bottom:3px solid #bc7428}
+i:nth-child(5n){margin-right:5px}
+.spent{background:#284254;border-color:#385368}
+article{position:relative;overflow:hidden;border-radius:20px;box-shadow:0 0 0 3px #588596,0 18px 46px #020d1755}
+canvas{display:block;width:100%;aspect-ratio:16/9;cursor:none;touch-action:none}
+footer{margin:16px 0;color:#c4dae6;font-size:14px}
+#result{position:absolute;inset:0;background:#071e31ac;display:grid;place-items:center}
+#result[hidden]{display:none}
+aside{text-align:center;padding:22px 32px;background:#102d40;border:2px solid #97cccf;border-radius:20px}
+h2{margin:0;color:#ffda72;font-size:30px}
+#total{font-size:38px;margin:8px}
+@media(max-width:670px){body,footer{font-size:13px}header,section,footer{gap:7px}button{padding:7px 10px}#ammo{flex-basis:100%;order:5}i{height:12px}section{justify-content:space-between}main{margin:12px auto}}
+@media(orientation:portrait){canvas{aspect-ratio:4/5}}
+.levels{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+select{font:inherit;color:#fff;background:#163749;border:1px solid #779ead;border-radius:9px;padding:6px;max-width:100%}
+#next{margin-left:8px}
+#again{background:#cbe6ed;box-shadow:0 3px #7095a6}
+@media(max-height:560px){aside{padding:8px 14px}#total,h2{font-size:22px;margin:3px}#stats{margin:5px}}
+</style>
+<main>
+<header><h1>高山打靶</h1><span class="push">最高 <b id="best">0</b></span><button id="reset">重开</button></header>
+<div class="levels"><label for="level">自由选关</label><select id="level"></select><span id="progress" class="push"></span></div>
+<section>剩余 <b id="left">20</b> 发<div id="ammo" aria-hidden="true"></div>得分 <b id="score">0</b> / 200　<span>100 分过关</span></section>
+<article>
+<canvas aria-label="移动圆靶，点击射击或用方向键瞄准、空格开枪"></canvas>
+<div id="result" hidden><aside aria-live="polite"><h2 id="title"></h2><p id="total"></p><p id="stats"></p><button id="again">重试本关</button><button id="next">下一关</button></aside></div>
+</article>
+<footer>点击射击 · 触屏拖动松手射击 · 方向键瞄准，空格开枪<span class="push">靶心 10 分，脱靶 0 分</span></footer>
+</main>
+<script src="game.js"></script>
+</html>

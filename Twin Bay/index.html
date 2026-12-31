@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双子湾大亨 · 多人地产棋</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<audio id="bgm" src="harbor.m4a" loop preload="auto"></audio>
+<main>
+<header><h1>双子湾大亨</h1><span id="round"></span><nav><button id="music" aria-label="背景音乐" aria-pressed="true">♫ 开</button><button id="help">玩法</button><button id="restart">重开</button></nav></header>
+<div class="layout">
+<section id="board" aria-label="双子湾环岛棋盘">
+<div class="sea"><div class="island"><small>第一关</small><strong>双子湾</strong><div id="dice">⚄</div><small>顺时针航行 ↻</small></div></div>
+<div id="tiles"></div><div id="pieces" aria-hidden="true"></div>
+</section>
+<aside>
+<div id="players"></div>
+<section class="card turn">
+<h2 id="who"></h2>
+<p id="message" aria-live="polite"></p>
+<div id="actions"></div>
+</section>
+<section class="card"><h3>随身道具 <small>每回合可用一件</small></h3><div id="items"></div></section>
+<section class="card journal"><h3>港湾日报</h3><ol id="log"></ol></section>
+</aside>
+</div>
+<footer>点棋格查看建筑和租金 · 空格掷骰 · 重开可重新选择人数</footer>
+</main>
+<dialog id="draw" aria-labelledby="drawTitle">
+<h2 id="drawTitle">开局抽签</h2>
+<p>签号决定每轮的行动顺序，1 号先走。</p>
+<ol id="tickets"></ol>
+<button class="primary" id="start" autofocus>开始对局</button>
+</dialog>
+<dialog id="modal"><h2 id="heading"></h2><div id="detail"></div><div id="options"></div></dialog>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" shape-rendering="crispEdges">
+<defs>
+<pattern id="soil" width="68" height="50" patternUnits="userSpaceOnUse"><rect width="68" height="50" fill="#84c84d"/><rect x="3" y="3" width="62" height="44" rx="8" fill="#a75d30"/><ellipse cx="34" cy="32" rx="19" ry="7" fill="#603524"/><path fill="#df8d50" d="M9 11h6v4H9ZM52 20h5v4h-5Z"/></pattern>
+<g id="root"><path fill="#297535" d="M-6 1L-18-9V-17H-8L-5-12V-23H5V-13H10V-18H18V-8L5 1Z"/><path fill="#79ed49" d="M-3 1V-20H2V1ZM-5-2L-15-10V-14H-10ZM5-2L10-13H15V-9Z"/><path fill="#ff6e14" d="M-14 0H14V12H9V19H5V25H-5V19H-9V12H-14Z"/><path fill="#ffb538" d="M-11 1H6V9H1V19H-4V9H-11Z"/><path fill="#fff6ad" d="M-9 3H-2V7H-9Z"/></g>
+</defs>
+<rect width="200" height="100" fill="url(#soil)"/>
+<use href="#root" x="34" y="21"/><use href="#root" x="169" y="67"/>
+<path fill="#fff3d9" stroke="#713a2e" stroke-width="3" d="M65 46V9H81V17H88V35H112V17H119V9H135V46H142V76H130V83H70V76H58V46Z"/>
+<path fill="#ff988c" d="M70 15H77V22H81V39H70ZM130 15H123V22H119V39H130ZM66 65H79V71H66ZM121 65H134V71H121Z"/>
+<path fill="#301c26" d="M80 51H88V63H80ZM112 51H120V63H112ZM96 63H104V69H96Z"/>
+<path fill="#29dfbc" d="M73 83H127V92H73ZM122 90H140V97H122Z"/>
+</svg>
